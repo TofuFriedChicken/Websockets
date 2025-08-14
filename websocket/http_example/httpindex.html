@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HTTP-basierter Chat</title>
+</head>
+<body>
+  <div id="chat"></div>
+  <input type="text" id="messageInput">
+  <button onclick="sendMessage()">Senden</button>
+
+  <script>
+    function sendMessage() {
+      const input = document.getElementById('messageInput');
+      const message = input.value;
+      
+      fetch('/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message }),
+      });
+      
+      input.value = '';
+    }
+
+    function getMessages() {
+      fetch('/messages')
+        .then(response => response.json())
+        .then(messages => {
+          const chat = document.getElementById('chat');
+          chat.innerHTML = messages.map(msg => `<p>${msg}</p>`).join('');
+        });
+    }
+
+    // Nachrichten alle 2 Sekunden abrufen
+    setInterval(getMessages, 2000);
+  </script>
+</body>
+</html>
